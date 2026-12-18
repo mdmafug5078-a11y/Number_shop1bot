@@ -31,7 +31,7 @@ def keep_alive():
 BOT_TOKEN = "9046722307:AAEGYeQsoPeLiiwcR1Q1RvkRrdm70u8G3VE"
 MONGO_URI = "mongodb+srv://mdmafug5078_db_user:3Zw3FhgLlmUhF2sF@cluster0.gzd3tr1.mongodb.net/otp_shop_bot?retryWrites=true&w=majority"
 ADMIN_ID = 7310456453  # Your Fixed Admin ID
-NOTIFICATION_CHANNEL = "@QuickTaskPay"  
+NOTIFICATION_CHANNEL = "@QuickTaskPay"
 
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher(storage=MemoryStorage())
@@ -42,7 +42,7 @@ users_collection = db["users"]
 accounts_collection = db["accounts"]
 channels_collection = db["channels"]
 deposits_collection = db["deposits"]
-settings_collection = db["settings"] 
+settings_collection = db["settings"]
 
 # --- FSM States ---
 class AddStockState(StatesGroup):
@@ -82,8 +82,8 @@ async def get_bot_settings():
     settings = await settings_collection.find_one({"type": "payment_numbers"})
     if not settings:
         default_settings = {
-            "type": "payment_numbers", 
-            "bkash": "01610184434", 
+            "type": "payment_numbers",
+            "bkash": "01610184434",
             "nagad": "01610184434",
             "min_deposit": 20.0,
             "support": "@mh_mafug",
@@ -112,7 +112,7 @@ async def check_user_access(user_id: int):
 
     if user_id == ADMIN_ID:
         return True, []
-        
+
     cursor = channels_collection.find({})
     channels = await cursor.to_list(length=None)
     if not channels:
@@ -134,7 +134,7 @@ async def cmd_start(message: types.Message, state: FSMContext):
     await state.clear()
     user_id = message.from_user.id
     user_full_name = message.from_user.full_name
-    
+
     settings = await get_bot_settings()
     support_user = settings.get("support", "@mh_mafug")
 
@@ -142,7 +142,7 @@ async def cmd_start(message: types.Message, state: FSMContext):
     if not allowed:
         if data == "banned":
             return await message.answer(f"You are banned from this bot!\nFor support contact: {support_user}")
-        
+
         inline_buttons = [[InlineKeyboardButton(text=f"Join {ch['name']}", url=ch['invite_link'])] for ch in data]
         inline_buttons.append([InlineKeyboardButton(text="Joined, Check Again", callback_data="check_subscription")])
         return await message.answer("You must join our official channels to use this bot.", reply_markup=InlineKeyboardMarkup(inline_keyboard=inline_buttons))
@@ -182,11 +182,11 @@ async def profile_handler(message: types.Message):
     user_id = message.from_user.id
     settings = await get_bot_settings()
     support_user = settings.get("support", "@mh_mafug")
-    
+
     user = await users_collection.find_one({"userId": user_id})
     if user and user.get("isBanned", False):
         return await message.answer(f"You are banned from this bot!\nFor support contact: {support_user}")
-    
+
     balance = user['balance'] if user else 0.0
     text = f"Account Information:\n\nName: {message.from_user.full_name}\nUser ID: `{user_id}`\nBalance: ৳{balance}"
     await message.answer(text, parse_mode="Markdown", reply_markup=get_main_keyboard(user_id))
@@ -196,11 +196,11 @@ async def support_handler(message: types.Message):
     user_id = message.from_user.id
     settings = await get_bot_settings()
     support_user = settings.get("support", "@mh_mafug")
-    
+
     user = await users_collection.find_one({"userId": user_id})
     if user and user.get("isBanned", False):
         return await message.answer(f"You are banned from this bot!\nFor support contact: {support_user}")
-        
+
     await message.answer(f"Customer Support:\n👉 {support_user}", parse_mode="Markdown", reply_markup=get_main_keyboard(user_id))
 
 @dp.message(F.text == "How to Work")
@@ -208,11 +208,11 @@ async def how_to_work_handler(message: types.Message):
     user_id = message.from_user.id
     settings = await get_bot_settings()
     support_user = settings.get("support", "@mh_mafug")
-    
+
     user = await users_collection.find_one({"userId": user_id})
     if user and user.get("isBanned", False):
         return await message.answer(f"You are banned from this bot!\nFor support contact: {support_user}")
-        
+
     how_to_work_content = settings.get("how_to_work", "How to work details coming soon.")
     await message.answer(how_to_work_content, parse_mode="Markdown", reply_markup=get_main_keyboard(user_id))
 
@@ -221,11 +221,11 @@ async def referral_handler(message: types.Message):
     user_id = message.from_user.id
     settings = await get_bot_settings()
     support_user = settings.get("support", "@mh_mafug")
-    
+
     user = await users_collection.find_one({"userId": user_id})
     if user and user.get("isBanned", False):
         return await message.answer(f"You are banned from this bot!\nFor support contact: {support_user}")
-        
+
     await message.answer("My Referral feature is coming soon!", parse_mode="Markdown", reply_markup=get_main_keyboard(user_id))
 
 # --- Manual Deposit Flow ---
@@ -234,11 +234,11 @@ async def add_balance_start(message: types.Message, state: FSMContext):
     user_id = message.from_user.id
     settings = await get_bot_settings()
     support_user = settings.get("support", "@mh_mafug")
-    
+
     user = await users_collection.find_one({"userId": user_id})
     if user and user.get("isBanned", False):
         return await message.answer(f"You are banned from this bot!\nFor support contact: {support_user}")
-    
+
     await state.clear()
     min_dep = settings.get("min_deposit", 20.0)
 
@@ -278,7 +278,7 @@ async def process_deposit_amount(message: types.Message, state: FSMContext):
     user_id = message.from_user.id
     settings = await get_bot_settings()
     support_user = settings.get("support", "@mh_mafug")
-    
+
     user = await users_collection.find_one({"userId": user_id})
     if user and user.get("isBanned", False):
         return await message.answer(f"You are banned from this bot!\nFor support contact: {support_user}")
@@ -316,7 +316,7 @@ async def process_deposit_trxid(message: types.Message, state: FSMContext):
     user_id = message.from_user.id
     settings = await get_bot_settings()
     support_user = settings.get("support", "@mh_mafug")
-    
+
     user = await users_collection.find_one({"userId": user_id})
     if user and user.get("isBanned", False):
         return await message.answer(f"You are banned from this bot!\nFor support contact: {support_user}")
@@ -363,26 +363,26 @@ async def process_deposit_trxid(message: types.Message, state: FSMContext):
 async def handle_deposit_action(callback: types.CallbackQuery):
     if callback.from_user.id != ADMIN_ID:
         return await callback.answer("Unauthorized!", show_alert=True)
-    
+
     action, deposit_id = callback.data.split("_")[1], callback.data.split("_")[2]
     deposit = await deposits_collection.find_one({"_id": ObjectId(deposit_id)})
-    
+
     if not deposit:
         return await callback.answer("Deposit request not found!", show_alert=True)
-    
+
     if deposit["status"] != "pending":
         return await callback.answer(f"This request is already {deposit['status']}!", show_alert=True)
-    
+
     target_uid = deposit["userId"]
     amount = deposit["amount"]
-    
+
     if action == "approve":
         await deposits_collection.update_one({"_id": ObjectId(deposit_id)}, {"$set": {"status": "approved"}})
         await users_collection.update_one({"userId": target_uid}, {"$inc": {"balance": amount}}, upsert=True)
-        
+
         await callback.message.edit_text(callback.message.text + f"\n\nStatus: Approved (Added ৳{amount})", parse_mode="Markdown")
         await callback.answer("Deposit approved successfully!")
-        
+
         try:
             await bot.send_message(target_uid, f"Your deposit of ৳{amount} has been approved and added to your balance!")
         except Exception:
@@ -391,7 +391,7 @@ async def handle_deposit_action(callback: types.CallbackQuery):
         await deposits_collection.update_one({"_id": ObjectId(deposit_id)}, {"$set": {"status": "rejected"}})
         await callback.message.edit_text(callback.message.text + f"\n\nStatus: Rejected", parse_mode="Markdown")
         await callback.answer("Deposit rejected!")
-        
+
         try:
             await bot.send_message(target_uid, f"Your deposit request of ৳{amount} has been rejected by admin.")
         except Exception:
@@ -403,7 +403,7 @@ async def buy_menu(message: types.Message):
     user_id = message.from_user.id
     settings = await get_bot_settings()
     support_user = settings.get("support", "@mh_mafug")
-    
+
     user = await users_collection.find_one({"userId": user_id})
     if user and user.get("isBanned", False):
         return await message.answer(f"You are banned from this bot!\nFor support contact: {support_user}")
@@ -419,7 +419,7 @@ async def buy_menu(message: types.Message):
         count = sum(1 for acc in accounts if acc["country"] == country)
         sample = next(acc for acc in accounts if acc["country"] == country)
         inline_buttons.append([InlineKeyboardButton(text=f"{country} • ৳{sample['price']} • Stock: ({count})", callback_data=f"buy_country_{country}")])
-    
+
     inline_buttons.append([InlineKeyboardButton(text="Main Menu", callback_data="back_to_menu")])
     await message.answer("Select Country to Buy:", parse_mode="Markdown", reply_markup=InlineKeyboardMarkup(inline_keyboard=inline_buttons))
 
@@ -461,7 +461,7 @@ async def back_to_menu(callback: types.CallbackQuery):
 async def admin_panel_button(message: types.Message):
     if message.from_user.id != ADMIN_ID:
         return await message.answer("Access Denied!")
-    
+
     admin_markup = InlineKeyboardMarkup(
         inline_keyboard=[
             [InlineKeyboardButton(text="User Info", callback_data="admin_user_info")],
@@ -478,20 +478,20 @@ async def admin_panel_button(message: types.Message):
 async def admin_channels_menu(callback: types.CallbackQuery):
     if callback.from_user.id != ADMIN_ID:
         return await callback.answer("Unauthorized!", show_alert=True)
-        
+
     cursor = channels_collection.find({})
     channels = await cursor.to_list(length=None)
-    
+
     inline_buttons = []
     for ch in channels:
         inline_buttons.append([
             InlineKeyboardButton(text=f"{ch['name']}", callback_data="noop"),
             InlineKeyboardButton(text="❌", callback_data=f"del_ch_{ch['chat_id']}")
         ])
-        
+
     inline_buttons.append([InlineKeyboardButton(text="Add New Channel", callback_data="add_new_channel")])
     inline_buttons.append([InlineKeyboardButton(text="Back to Admin", callback_data="admin_back")])
-    
+
     keyboard = InlineKeyboardMarkup(inline_keyboard=inline_buttons)
     await callback.message.edit_text("Manage Force Join Channels", parse_mode="Markdown", reply_markup=keyboard)
     await callback.answer()
@@ -516,11 +516,11 @@ async def process_channel_name(message: types.Message, state: FSMContext):
 async def process_channel_link(message: types.Message, state: FSMContext):
     if message.from_user.id != ADMIN_ID:
         return
-    
+
     data = await state.get_data()
     name = data.get("channel_name")
     link = message.text.strip()
-    
+
     if link.startswith("@"):
         chat_id = link
     else:
@@ -531,7 +531,7 @@ async def process_channel_link(message: types.Message, state: FSMContext):
         {"$set": {"name": name, "chat_id": chat_id, "invite_link": link}},
         upsert=True
     )
-    
+
     await state.clear()
     await message.reply(f"Successfully added channel:\n<b>{name}</b>", parse_mode="HTML")
 
@@ -542,10 +542,10 @@ async def delete_channel_action(callback: types.CallbackQuery):
     chat_id = callback.data.replace("del_ch_", "")
     await channels_collection.delete_one({"chat_id": chat_id})
     await callback.answer("Channel removed successfully!", show_alert=True)
-    
+
     cursor = channels_collection.find({})
     channels = await cursor.to_list(length=None)
-    
+
     inline_buttons = []
     for ch in channels:
         inline_buttons.append([
@@ -554,7 +554,7 @@ async def delete_channel_action(callback: types.CallbackQuery):
         ])
     inline_buttons.append([InlineKeyboardButton(text="Add New Channel", callback_data="add_new_channel")])
     inline_buttons.append([InlineKeyboardButton(text="Back to Admin", callback_data="admin_back")])
-    
+
     keyboard = InlineKeyboardMarkup(inline_keyboard=inline_buttons)
     await callback.message.edit_reply_markup(reply_markup=keyboard)
 
@@ -567,7 +567,7 @@ async def noop_callback(callback: types.CallbackQuery):
 async def start_broadcast(callback: types.CallbackQuery, state: FSMContext):
     if callback.from_user.id != ADMIN_ID:
         return await callback.answer("Unauthorized!", show_alert=True)
-    
+
     await state.set_state(BroadcastState.waiting_for_message)
     await callback.message.answer("Please send the message, photo, or media you want to broadcast to all members:", parse_mode="Markdown")
     await callback.answer()
@@ -576,16 +576,16 @@ async def start_broadcast(callback: types.CallbackQuery, state: FSMContext):
 async def execute_broadcast(message: types.Message, state: FSMContext):
     if message.from_user.id != ADMIN_ID:
         return
-    
+
     await state.clear()
     status_msg = await message.reply("Broadcast started...")
-    
+
     cursor = users_collection.find({})
     users = await cursor.to_list(length=None)
-    
+
     success_count = 0
     fail_count = 0
-    
+
     for user in users:
         uid = user.get("userId")
         try:
@@ -594,7 +594,7 @@ async def execute_broadcast(message: types.Message, state: FSMContext):
             await asyncio.sleep(0.05)
         except Exception:
             fail_count += 1
-            
+
     await status_msg.edit_text(f"Broadcast Completed!\n\nSuccess: {success_count}\nFailed: {fail_count}")
 
 # --- Payment Numbers & Support Settings Admin ---
@@ -602,9 +602,9 @@ async def execute_broadcast(message: types.Message, state: FSMContext):
 async def admin_payment_settings(callback: types.CallbackQuery):
     if callback.from_user.id != ADMIN_ID:
         return await callback.answer("Unauthorized!", show_alert=True)
-    
+
     settings = await get_bot_settings()
-    
+
     text = (
         f"Payment & Support Settings\n\n"
         f"bKash Number: `{settings.get('bkash')}`\n"
@@ -627,13 +627,13 @@ async def admin_payment_settings(callback: types.CallbackQuery):
 async def show_pending_deposits(callback: types.CallbackQuery):
     if callback.from_user.id != ADMIN_ID:
         return await callback.answer("Unauthorized!", show_alert=True)
-        
+
     cursor = deposits_collection.find({"status": "pending"})
     pending_list = await cursor.to_list(length=None)
-    
+
     if not pending_list:
         return await callback.answer("No pending deposit requests found!", show_alert=True)
-        
+
     await callback.message.delete()
     for dep in pending_list:
         dep_id = str(dep["_id"])
@@ -669,12 +669,12 @@ async def save_bkash_number(message: types.Message, state: FSMContext):
         return
     new_bkash = message.text.strip()
     settings = await get_bot_settings()
-    
+
     await settings_collection.update_one(
         {"type": "payment_numbers"},
         {"$set": {
-            "bkash": new_bkash, 
-            "nagad": settings.get("nagad"), 
+            "bkash": new_bkash,
+            "nagad": settings.get("nagad"),
             "min_deposit": settings.get("min_deposit"),
             "support": settings.get("support"),
             "how_to_work": settings.get("how_to_work")
@@ -699,12 +699,12 @@ async def save_nagad_number(message: types.Message, state: FSMContext):
         return
     new_nagad = message.text.strip()
     settings = await get_bot_settings()
-    
+
     await settings_collection.update_one(
         {"type": "payment_numbers"},
         {"$set": {
-            "bkash": settings.get("bkash"), 
-            "nagad": new_nagad, 
+            "bkash": settings.get("bkash"),
+            "nagad": new_nagad,
             "min_deposit": settings.get("min_deposit"),
             "support": settings.get("support"),
             "how_to_work": settings.get("how_to_work")
@@ -731,13 +731,13 @@ async def save_min_deposit(message: types.Message, state: FSMContext):
         new_min = float(message.text.strip())
     except ValueError:
         return await message.reply("Invalid amount!")
-        
+
     settings = await get_bot_settings()
     await settings_collection.update_one(
         {"type": "payment_numbers"},
         {"$set": {
-            "bkash": settings.get("bkash"), 
-            "nagad": settings.get("nagad"), 
+            "bkash": settings.get("bkash"),
+            "nagad": settings.get("nagad"),
             "min_deposit": new_min,
             "support": settings.get("support"),
             "how_to_work": settings.get("how_to_work")
@@ -763,13 +763,13 @@ async def save_support_username(message: types.Message, state: FSMContext):
     new_support = message.text.strip()
     if not new_support.startswith("@"):
         new_support = "@" + new_support
-        
+
     settings = await get_bot_settings()
     await settings_collection.update_one(
         {"type": "payment_numbers"},
         {"$set": {
-            "bkash": settings.get("bkash"), 
-            "nagad": settings.get("nagad"), 
+            "bkash": settings.get("bkash"),
+            "nagad": settings.get("nagad"),
             "min_deposit": settings.get("min_deposit"),
             "support": new_support,
             "how_to_work": settings.get("how_to_work")
@@ -794,12 +794,12 @@ async def save_how_to_work(message: types.Message, state: FSMContext):
         return
     new_content = message.text.strip()
     settings = await get_bot_settings()
-    
+
     await settings_collection.update_one(
         {"type": "payment_numbers"},
         {"$set": {
-            "bkash": settings.get("bkash"), 
-            "nagad": settings.get("nagad"), 
+            "bkash": settings.get("bkash"),
+            "nagad": settings.get("nagad"),
             "min_deposit": settings.get("min_deposit"),
             "support": settings.get("support"),
             "how_to_work": new_content
@@ -859,15 +859,15 @@ async def toggle_user_ban(callback: types.CallbackQuery):
         return
     target_uid = int(callback.data.replace("u_block_", ""))
     target_user = await users_collection.find_one({"userId": target_uid})
-    
+
     current_status = target_user.get("isBanned", False)
     new_status = not current_status
-    
+
     await users_collection.update_one({"userId": target_uid}, {"$set": {"isBanned": new_status}})
-    
+
     status_str = "Banned" if new_status else "Active"
     block_btn_text = "Unban" if new_status else "Block"
-    
+
     balance = target_user.get("balance", 0.0)
     bought = target_user.get("boughtCount", 0)
 
@@ -893,7 +893,7 @@ async def prompt_balance_action(callback: types.CallbackQuery, state: FSMContext
     action_type, target_uid = callback.data.split("_")[1], int(callback.data.split("_")[2])
     await state.update_data(target_uid=target_uid, action_type=action_type)
     await state.set_state(BalanceActionState.waiting_for_amount)
-    
+
     action_name = "Add" if action_type == "baladd" else "Remove"
     await callback.message.answer(f"Enter the amount to {action_name} for user `{target_uid}` (e.g. 10):", parse_mode="Markdown")
     await callback.answer()
@@ -914,10 +914,10 @@ async def process_balance_action(message: types.Message, state: FSMContext):
 
     multiplier = 1 if action_type == "baladd" else -1
     await users_collection.update_one({"userId": target_uid}, {"$inc": {"balance": amount * multiplier}}, upsert=True)
-    
+
     updated_user = await users_collection.find_one({"userId": target_uid})
     new_bal = updated_user.get("balance", 0.0)
-    
+
     action_text = "added to" if action_type == "baladd" else "removed from"
     await message.reply(f"Successfully {action_text} user `{target_uid}`. New balance: ৳{new_bal}", parse_mode="Markdown")
 
@@ -926,21 +926,21 @@ async def process_balance_action(message: types.Message, state: FSMContext):
 async def admin_number_management(callback: types.CallbackQuery):
     if callback.from_user.id != ADMIN_ID:
         return await callback.answer("Unauthorized!", show_alert=True)
-    
+
     cursor = accounts_collection.find({})
     accounts = await cursor.to_list(length=None)
-    
+
     countries = list(set(acc["country"] for acc in accounts))
     inline_buttons = []
-    
+
     for country in countries:
         total = sum(1 for acc in accounts if acc["country"] == country)
         sold = sum(1 for acc in accounts if acc["country"] == country and acc["isSold"] == True)
         inline_buttons.append([InlineKeyboardButton(text=f"{country} [Total: {total}, Sold: {sold}]", callback_data=f"manage_country_{country}")])
-        
+
     inline_buttons.append([InlineKeyboardButton(text="Add New Country Stock", callback_data="add_stock_start")])
     inline_buttons.append([InlineKeyboardButton(text="Back to Admin", callback_data="admin_back")])
-    
+
     await callback.message.edit_text("Number Management\nSelect a country to manage or add new stock:", parse_mode="Markdown", reply_markup=InlineKeyboardMarkup(inline_keyboard=inline_buttons))
     await callback.answer()
 
@@ -948,12 +948,12 @@ async def admin_number_management(callback: types.CallbackQuery):
 async def manage_single_country(callback: types.CallbackQuery):
     if callback.from_user.id != ADMIN_ID:
         return await callback.answer("Unauthorized!", show_alert=True)
-    
+
     country = callback.data.replace("manage_country_", "")
     total = await accounts_collection.count_documents({"country": country})
     sold = await accounts_collection.count_documents({"country": country, "isSold": True})
     available = await accounts_collection.count_documents({"country": country, "isSold": False})
-    
+
     sample = await accounts_collection.find_one({"country": country})
     price = sample["price"] if sample else 0.0
 
@@ -1007,7 +1007,7 @@ async def confirm_delete_country(callback: types.CallbackQuery):
         [InlineKeyboardButton(text="Yes, Delete All", callback_data=f"confirm_del_{country}")],
         [InlineKeyboardButton(text="Cancel", callback_data=f"manage_country_{country}")]
     ])
-    await callback.message.edit_text(f"Are you sure you want to delete all unsold stock for **{country}**?", parse_mode="Markdown", reply_markup=markup)
+    await callback.message.edit_text(f"Are you sure you want to delete all stock for **{country}**?", parse_mode="Markdown", reply_markup=markup)
     await callback.answer()
 
 @dp.callback_query(F.data.startswith("confirm_del_"))
@@ -1015,9 +1015,9 @@ async def execute_delete_country(callback: types.CallbackQuery):
     if callback.from_user.id != ADMIN_ID:
         return
     country = callback.data.replace("confirm_del_", "")
-    await accounts_collection.delete_many({"country": country, "isSold": False})
-    await callback.message.edit_text(f"Unsold stock for **{country}** has been removed successfully!", parse_mode="Markdown")
-    await callback.answer()
+    await accounts_collection.delete_many({"country": country})
+    await callback.message.edit_text(f"All stock for **{country}** has been removed successfully!", parse_mode="Markdown")
+    await callback.answer("Country stock deleted!", show_alert=True)
 
 @dp.callback_query(F.data == "add_stock_start")
 async def start_add_stock(callback: types.CallbackQuery, state: FSMContext):
@@ -1039,14 +1039,14 @@ async def process_country_name(message: types.Message, state: FSMContext):
 async def process_stock_file(message: types.Message, state: FSMContext):
     if message.from_user.id != ADMIN_ID:
         return
-    
+
     parsed_items = []
     try:
         if message.document:
             file = await bot.get_file(message.document.file_id)
             file_path = file.file_path
             downloaded_file = await bot.download_file(file_path)
-            
+
             if message.document.file_name.endswith(('.xlsx', '.xls')):
                 df = pd.read_excel(downloaded_file, header=None)
                 for _, row in df.iterrows():
