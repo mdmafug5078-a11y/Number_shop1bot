@@ -973,6 +973,23 @@ async def manage_single_country(callback: types.CallbackQuery):
     await callback.message.edit_text(text, parse_mode="Markdown", reply_markup=markup)
     await callback.answer()
 
+@dp.callback_query(F.data.startswith("m_add_"))
+async def prompt_add_stock_to_country(callback: types.CallbackQuery, state: FSMContext):
+    if callback.from_user.id != ADMIN_ID:
+        return await callback.answer("Unauthorized!", show_alert=True)
+    country = callback.data.replace("m_add_", "")
+    await state.update_data(country=country)
+    await state.set_state(AddStockState.waiting_for_file)
+    markup = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="Cancel / Back", callback_data=f"manage_country_{country}")]
+    ])
+    await callback.message.edit_text(
+        f"Country: **{country}**\nSend the Excel file (.xlsx) or text file (.txt) containing numbers, OTP, and passwords:",
+        parse_mode="Markdown",
+        reply_markup=markup
+    )
+    await callback.answer()
+
 @dp.callback_query(F.data.startswith("m_price_"))
 async def prompt_change_price(callback: types.CallbackQuery, state: FSMContext):
     if callback.from_user.id != ADMIN_ID:
